@@ -14,7 +14,9 @@ public static partial class StreamingExtensions
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(consume);
         var token = command.CancellationToken;
-        using var reader = await OpenAsync(connection, command).ConfigureAwait(false);
+        using var owner = await OpenAsync(connection, command).ConfigureAwait(false);
+        // Leave command disposal to Dapper, but avoid forwarding every field access.
+        var reader = owner is IWrappedDataReader { Reader: DbDataReader inner } ? inner : owner;
         if (!await NextAsync(reader, token).ConfigureAwait(false)) return;
         var fill = map.Bind(reader);
         var row = pool.Get();
