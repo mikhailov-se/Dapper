@@ -66,7 +66,7 @@ public abstract class ObjectTests
         await Assert.ThrowsAsync<InvalidDataException>(() => Run(db,
             new("select -1 as Id, 5 as Amount"), pool, (_, _) => throw new Exception()));
         Assert.Equal(0, pool.Active);
-        await Assert.ThrowsAsync<IOException>(() => Run(db, new(Query),
+        await Assert.ThrowsAsync<IOException>(() => Run(db, new(Query), pool,
             async (_, _) => { await Task.Yield(); throw new IOException(); }));
         Assert.Equal(2, pool.Gets);
         Assert.Equal(0, pool.Active);
